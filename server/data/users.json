@@ -1,0 +1,38 @@
+[
+  {
+    "id": "d078f0a8-65a9-44eb-9a40-3d96d6670280",
+    "name": "maya ",
+    "email": "shreya1422006@gmail.com",
+    "password": "$2b$10$q5cj/Fi0pdHnl7v7TL2.KOBP9qGD8.cMpOIVlnUk5VSRQiIIpdPwG",
+    "otp": null,
+    "verified": true,
+    "createdAt": "2026-08-04T11:28:47.807Z"
+  },
+  {
+    "id": "2738c549-6b42-4e93-aa0b-2a36597a4ff3",
+    "name": "shreya vasagadekar",
+    "email": "sj2311233@gmail.com",
+    "password": "$2b$10$SUuKf8dYblaqUyx9m5JqCeFIaWuF/e64nDTINSDNt62nlYzC5QpJe",
+    "otp": "738135",
+    "verified": false,
+    "createdAt": "2026-08-04T17:15:14.269Z"
+  },
+  {
+    "id": "17d44f0b-3936-45a5-b27a-03ea9e7131ad",
+    "name": "shreya vasagadekar",
+    "email": "svasagadekar53@gmail.com",
+    "password": "$2b$10$VAc6UDrIbgnCApUE6pwPVuAAMczc2jHTwe8ZK44W71IHyyLNhSCUS",
+    "otp": null,
+    "verified": true,
+    "createdAt": "2026-08-04T17:35:18.784Z"
+  },
+  {
+    "id": "b308aae6-e990-4a3e-a021-ad0b333804cc",
+    "name": "shreya vasagadekar",
+    "email": "shreya.vasagadekar@mhtechin.com",
+    "password": "$2b$10$xEjaLUGQiBM5pEBNcw9BO.TKXL4t7MafbZ2I9htZs.dq8LKMNyaOq",
+    "otp": null,
+    "verified": true,
+    "createdAt": "2026-08-04T18:31:25.183Z"
+  }
+]

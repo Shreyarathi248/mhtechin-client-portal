@@ -1,104 +1,206 @@
-import { useRef, useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, RefreshCw, Mail } from 'lucide-react';
-import { useAuth } from '@/components/auth/AuthContext';
-import { RedirectIfAuthed } from '@/components/auth/RouteGuards';
-import Button from '@/components/ui/Button';
-import { AuthShell, ErrorBanner } from '@/pages/Signup';
+import { useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, RefreshCw, Mail } from "lucide-react";
+
+import api from "@/services/api";
+
+import { RedirectIfAuthed } from "@/components/auth/RouteGuards";
+import Button from "@/components/ui/Button";
+import { AuthShell, ErrorBanner } from "@/pages/Signup";
 
 export default function EmailVerification() {
-  const { verify, resendOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email || '';
-  const hintOtp = location.state?.otp || '';
-  const [digits, setDigits] = useState(['', '', '', '', '', '']);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
+
+  const email =
+    location.state?.email ||
+    localStorage.getItem("email") ||
+    "";
+
+  const [digits, setDigits] = useState(["", "", "", "", "", ""]);
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const inputs = useRef([]);
 
-  useEffect(() => {
-    if (hintOtp) setInfo(`Demo code: ${hintOtp} (in production this is emailed)`);
-  }, [hintOtp]);
+  const setDigit = (index, value) => {
+    if (!/^\d?$/.test(value)) return;
 
-  const setDigit = (i, val) => {
-    if (!/^\d?$/.test(val)) return;
-    const next = [...digits];
-    next[i] = val;
-    setDigits(next);
-    if (val && i < 5) inputs.current[i + 1]?.focus();
+    const updated = [...digits];
+    updated[index] = value;
+
+    setDigits(updated);
+
+    if (value && index < 5) {
+      inputs.current[index + 1]?.focus();
+    }
   };
 
-  const onKeyDown = (i, e) => {
-    if (e.key === 'Backspace' && !digits[i] && i > 0) inputs.current[i - 1]?.focus();
+  const onKeyDown = (index, e) => {
+    if (e.key === "Backspace" && !digits[index] && index > 0) {
+      inputs.current[index - 1]?.focus();
+    }
   };
 
   const onPaste = (e) => {
     e.preventDefault();
-    const text = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (text.length) {
-      const next = text.split('');
-      while (next.length < 6) next.push('');
-      setDigits(next);
-      inputs.current[Math.min(text.length, 5)]?.focus();
+
+    const pasted = e.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, 6);
+
+    if (!pasted) return;
+
+    const updated = pasted.split("");
+
+    while (updated.length < 6) {
+      updated.push("");
     }
+
+    setDigits(updated);
+
+    inputs.current[Math.min(pasted.length, 5)]?.focus();
   };
 
-  const submit = (ev) => {
-    ev.preventDefault();
-    setError('');
-    const otp = digits.join('');
+  const submit = async (e) => {
+    e.preventDefault();
+
+    setError("");
+    setInfo("");
+
+    const otp = digits.join("").trim();
+
+    console.log("========== VERIFY ==========");
+    console.log("Email:", email);
+    console.log("OTP:", otp);
+    console.log("Digits:", digits);
+    console.log("============================");
+
+    if (!email) {
+      setError("Email not found. Please register again.");
+      return;
+    }
+
     if (otp.length !== 6) {
-      setError('Please enter the 6-digit code.');
+      setError("Please enter the complete 6-digit OTP.");
       return;
     }
-    const res = verify({ email, otp });
-    if (res.error) {
-      setError(res.error);
-      return;
+
+    try {
+      setLoading(true);
+
+      const res = await api.post("/verify", {
+        email: email.trim().toLowerCase(),
+        otp,
+      });
+
+      console.log("Server Response:", res.data);
+
+      setInfo(res.data.message);
+
+      localStorage.removeItem("email");
+
+      setTimeout(() => {
+        navigate("/login", {
+          state: {
+            verifiedEmail: email,
+          },
+        });
+      }, 1000);
+
+    } catch (err) {
+
+      console.log("Verification Error:", err.response?.data);
+
+      setError(
+        err.response?.data?.message ||
+        "Verification failed."
+      );
+
+    } finally {
+      setLoading(false);
     }
-    navigate('/login', { state: { verifiedEmail: email } });
   };
 
   const resend = () => {
-    setError('');
-    setInfo('');
-    const res = resendOtp({ email });
-    if (res.error) setError(res.error);
-    else setInfo(`New demo code: ${res.otp}`);
+    setInfo("");
+    setError(
+      "Resend OTP is not implemented yet."
+    );
   };
 
   return (
     <RedirectIfAuthed>
-      <AuthShell title="Verify your email" subtitle={`Enter the 6-digit code sent to ${email || 'your email'}.`}>
+      <AuthShell
+        title="Verify your email"
+        subtitle={`Enter the 6-digit verification code sent to ${
+          email || "your email"
+        }`}
+      >
         <form onSubmit={submit} className="space-y-5">
+
           {error && <ErrorBanner text={error} />}
+
           {info && (
-            <div className="rounded-lg bg-primary-50 border border-primary-100 px-4 py-3 text-sm text-primary-700 flex items-center gap-2">
-              <Mail size={16} /> {info}
+            <div className="flex items-center gap-2 rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-700">
+              <Mail size={16} />
+              {info}
             </div>
           )}
-          <div className="flex gap-2 justify-between" onPaste={onPaste}>
-            {digits.map((d, i) => (
+
+          <div
+            className="flex justify-between gap-2"
+            onPaste={onPaste}
+          >
+            {digits.map((digit, index) => (
               <input
-                key={i}
-                ref={(el) => (inputs.current[i] = el)}
-                value={d}
-                onChange={(e) => setDigit(i, e.target.value)}
-                onKeyDown={(e) => onKeyDown(i, e)}
+                key={index}
+                ref={(el) => (inputs.current[index] = el)}
+                value={digit}
+                onChange={(e) =>
+                  setDigit(index, e.target.value)
+                }
+                onKeyDown={(e) =>
+                  onKeyDown(index, e)
+                }
                 inputMode="numeric"
                 maxLength={1}
-                className="h-14 w-12 rounded-lg border border-line bg-white text-center text-xl font-semibold text-ink focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+                className="h-14 w-12 rounded-lg border border-gray-300 text-center text-xl font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
               />
             ))}
           </div>
-          <Button type="submit" className="w-full" size="lg" rightIcon={<ArrowRight size={18} />}>Verify</Button>
+
+          <Button
+            type="submit"
+            className="w-full"
+            size="lg"
+            disabled={loading}
+            rightIcon={<ArrowRight size={18} />}
+          >
+            {loading ? "Verifying..." : "Verify Email"}
+          </Button>
+
         </form>
+
         <div className="mt-6 flex items-center justify-between text-sm">
-          <Link to="/signup" className="text-sub hover:text-ink">Back to signup</Link>
-          <button onClick={resend} className="text-primary-600 hover:underline flex items-center gap-1.5 font-medium">
-            <RefreshCw size={14} /> Resend code
+
+          <Link
+            to="/signup"
+            className="text-gray-500 hover:text-black"
+          >
+            Back to Signup
+          </Link>
+
+          <button
+            onClick={resend}
+            className="flex items-center gap-1 font-medium text-blue-600 hover:underline"
+          >
+            <RefreshCw size={14} />
+            Resend Code
           </button>
+
         </div>
       </AuthShell>
     </RedirectIfAuthed>

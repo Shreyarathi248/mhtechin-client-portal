@@ -10,6 +10,15 @@ import ProgressBar from '@/components/ui/ProgressBar';
 import { Select } from '@/components/ui/Form';
 import { formatDate } from '@/lib/utils';
 
+const submit = async (ev) => {
+  ev.preventDefault();
+
+  console.log("🔥 Login button clicked");
+
+  setServerError("");
+
+  // ...
+}
 const STATUS_FILTERS = ['All', 'Active', 'Completed', 'On Hold'];
 const SORTS = ['Newest update', 'Progress (high to low)', 'Progress (low to high)', 'Delivery date'];
 

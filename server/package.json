@@ -1,0 +1,20 @@
+{
+  "name": "mhtechin-server",
+  "version": "1.0.0",
+  "description": "MHTECHIN Backend",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^7.0.5",
+    "uuid": "^11.1.0"
+  }
+}
